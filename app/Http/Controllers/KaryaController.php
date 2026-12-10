@@ -1,0 +1,135 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreKaryaRequest;
+use App\Models\Karya;
+use App\Models\Kategori;
+use App\Models\LogAktivitas;
+use App\Models\Akun;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+use Throwable;
+
+class KaryaController extends Controller
+{
+    /** GET /karya/{karya} — halaman detail karya. */
+    public function show(Request $request, Karya $karya): View
+    {
+        $uid = $request->user()->id_akun;
+
+        $karya->load([
+            'pemilik',
+            'kategori',
+            'kolaborator',
+            'komentar' => fn ($q) => $q->with('akun')->latest('id_komentar'),
+        ]);
+        $karya->loadCount('likes');
+        $karya->loadExists(['likes as disukai' => fn ($q) => $q->where('id_akun', $uid)]);
+
+        $karyaAuthor = Karya::denganInfo($uid)
+            ->where('id_akun', $karya->id_akun)
+            ->where('id_karya', '!=', $karya->id_karya)
+            ->latest('id_karya')
+            ->limit(3)
+            ->get();
+
+        $karyaMahasiswa = Karya::denganInfo($uid)
+            ->where('id_akun', '!=', $karya->id_akun)
+            ->inRandomOrder()
+            ->limit(6)
+            ->get();
+
+        return view('karya.show', compact('karya', 'karyaAuthor', 'karyaMahasiswa'));
+    }
+
+    /** GET /unggah — halaman Unggah Karya. */
+    public function create(): View
+    {
+        return view('karya.create', [
+            'kategori' => Kategori::orderBy('jenis_kategori')->get(),
+        ]);
+    }
+
+    /** POST /karya — dipanggil upload.js lewat XHR. */
+    public function store(StoreKaryaRequest $request): JsonResponse
+    {
+        $data = $request->validated();
+        $akun = $request->user();
+
+        // Nama acak + ekstensi dari isi file → public/uploads/karya
+        $path = $this->simpanFile($request->file('file'), 'karya');
+
+        try {
+            $karya = Karya::create([
+                'id_akun'     => $akun->id_akun,
+                'id_kategori' => $data['category'],
+                'judul'       => $data['title'],
+                'deskripsi'   => $data['description'],
+                'file_karya'  => $path,
+            ]);
+
+            // Kolaborator: nama/username yang diketik dicocokkan dengan tabel akun
+            $kolab = $data['collaborators'] ?? [];
+            if ($kolab) {
+                $idKolab = Akun::where('level', 'mahasiswa')
+                    ->where('id_akun', '!=', $akun->id_akun)
+                    ->where(fn ($q) => $q->whereIn('username', $kolab)->orWhereIn('name', $kolab))
+                    ->pluck('id_akun');
+
+                $karya->kolaborator()->syncWithoutDetaching($idKolab);
+            }
+
+            LogAktivitas::catat($akun, 'Upload', 'Mengunggah karya “'.$karya->judul.'”', $karya);
+        } catch (Throwable $e) {
+            $this->hapusFile($path); // rollback file
+            report($e);
+
+            return response()->json([
+                'ok' => false,
+                'message' => 'Gagal menyimpan data karya.',
+            ], 500);
+        }
+
+        return response()->json([
+            'ok'       => true,
+            'message'  => 'Karya berhasil diunggah.',
+            'id'       => $karya->id_karya,
+            'url'      => $karya->url_file,
+            'redirect' => route('karya.show', $karya),
+        ], 201);
+    }
+
+    /** DELETE /karya/{karya} — tombol Delete di halaman detail karya. */
+    public function destroy(Request $request, Karya $karya): RedirectResponse
+    {
+        abort_unless($karya->bisaDihapusOleh($request->user()), 403, 'Anda tidak boleh menghapus karya ini.');
+
+        $judul = $karya->judul;
+        $this->hapusFile($karya->file_karya);
+        $this->hapusFile($karya->thumbnail);
+        $karya->delete();
+
+        LogAktivitas::catat($request->user(), 'Hapus', 'Menghapus karya “'.$judul.'”');
+
+        return redirect()->route('dashboard')->with('sukses', 'Karya berhasil dihapus.');
+    }
+
+    private function simpanFile($file, string $folder): string
+    {
+        $nama = Str::uuid()->toString().'.'.strtolower($file->extension());
+        $file->move(public_path('uploads/'.$folder), $nama);
+
+        return 'uploads/'.$folder.'/'.$nama;
+    }
+
+    private function hapusFile(?string $path): void
+    {
+        if ($path && str_starts_with($path, 'uploads/') && ! str_contains($path, '..')) {
+            @unlink(public_path($path));
+        }
+    }
+}

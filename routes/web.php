@@ -1,21 +1,57 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\KaryaController;
 use App\Http\Controllers\LandingController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Login_Signup\Signup;
 use App\Http\Controllers\Login_Signup\Login;
+use App\Http\Controllers\Login_Signup\Signup;
+use Illuminate\Support\Facades\Route;
 
+// Landing page (belum login). Kalau sudah login langsung ke dashboard.
 Route::get('/', LandingController::class)->name('landing');
-Route::get('/daftar', fn () => redirect()->route('landing'))->name('register');
+Route::redirect('/daftar', '/signup');
 
-//Halaman Login & Signup
-Route::get('/login', function () {
-    return view('Login.Login');
+// Halaman Login & Signup (hanya untuk yang BELUM login)
+Route::middleware('guest')->group(function () {
+    Route::get('/login', fn () => view('Login.Login'))->name('login');
+    Route::post('/login', [Login::class, 'login'])->name('login.proses');
+
+    Route::get('/signup', fn () => view('Login.Signup'))->name('register');
+    Route::post('/signup', [Signup::class, 'store'])->name('register.proses');
 });
 
-Route::get('/signup', function () {
-    return view('Login.Signup');
-});
+// Hanya untuk yang SUDAH login
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [Login::class, 'logout'])->name('logout');
 
-Route::post('/signup', [Signup::class, 'store']);
-Route::post('/login', [Login::class, 'login']);
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Karya. Upload hanya untuk level mahasiswa.
+    Route::middleware('level:mahasiswa')->group(function () {
+        Route::get('/unggah', [KaryaController::class, 'create'])->name('karya.create');
+        Route::post('/karya', [KaryaController::class, 'store'])->name('karya.store');
+    });
+    Route::get('/karya/{karya}', [KaryaController::class, 'show'])->name('karya.show');
+    Route::delete('/karya/{karya}', [KaryaController::class, 'destroy'])->name('karya.destroy');
+
+    /*
+     * SEMENTARA: nama route di bawah ini dipanggil oleh view (navbar, kartu karya,
+     * halaman detail) tapi fiturnya belum digabung. Supaya halaman tidak error,
+     * semuanya diarahkan balik dengan pesan. Ganti dengan controller aslinya nanti
+     * (LikeController, KomentarController, ProfilController, Admin\AkunController, Admin\LogController).
+     */
+    $belumTersedia = fn () => back(fallback: route('dashboard'))->with('galat', 'Fitur ini belum tersedia.');
+
+    Route::post('/karya/{karya}/like', $belumTersedia)->name('karya.like');
+    Route::post('/karya/{karya}/komentar', $belumTersedia)->name('komentar.store');
+    Route::delete('/komentar/{komentar}', $belumTersedia)->name('komentar.destroy');
+
+    Route::get('/profil', $belumTersedia)->name('profil');
+    Route::get('/profil/{akun}', $belumTersedia)->name('profil.lihat');
+    Route::get('/pengaturan', $belumTersedia)->name('pengaturan');
+
+    Route::middleware('level:admin')->prefix('admin')->name('admin.')->group(function () use ($belumTersedia) {
+        Route::get('/akun', $belumTersedia)->name('akun');
+        Route::get('/log', $belumTersedia)->name('log');
+    });
+});

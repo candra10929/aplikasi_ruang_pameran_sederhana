@@ -26,12 +26,24 @@ class Login extends Controller
             // Menyimpan informasi tambahan ke Session
             $request->session()->put('waktu_login', now());
 
-            return redirect('/signup');
+            // Setelah login berhasil, masuk ke Dashboard
+            return redirect()->intended(route('dashboard'));
 
         } else {
             return back()
                 ->withInput($request->only('usn'))
                 ->with('pesan_salah', 'Username atau password salah!');
         }
+    }
+
+    // Dipakai tombol Logout di navbar (POST /logout)
+    public function logout(Request $request)
+    {
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('landing');
     }
 }
