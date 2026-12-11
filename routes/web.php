@@ -40,13 +40,14 @@ Route::middleware('auth')->group(function () {
      * SEMENTARA: nama route di bawah ini dipanggil oleh view (navbar, kartu karya,
      * halaman detail) tapi fiturnya belum digabung. Supaya halaman tidak error,
      * semuanya diarahkan balik dengan pesan. Ganti dengan controller aslinya nanti
-     * (LikeController, KomentarController, ProfilController, Admin\AkunController).
+     * (ProfilController, Admin\AkunController).
      */
     $belumTersedia = fn () => back(fallback: route('dashboard'))->with('galat', 'Fitur ini belum tersedia.');
 
-    Route::post('/karya/{karya}/like', $belumTersedia)->name('karya.like');
-    Route::post('/karya/{karya}/komentar', $belumTersedia)->name('komentar.store');
-    Route::delete('/komentar/{komentar}', $belumTersedia)->name('komentar.destroy');
+    // Like & komentar
+    Route::post('/karya/{karya}/like', [KaryaController::class, 'like'])->name('karya.like');
+    Route::post('/karya/{karya}/komentar', [KaryaController::class, 'komentarStore'])->name('komentar.store');
+    Route::delete('/komentar/{komentar}', [KaryaController::class, 'komentarDestroy'])->name('komentar.destroy');
 
     // SEMENTARA: halaman Profil belum ada, jadi link "Profil" di navbar langsung ke Pengaturan Akun
     Route::get('/profil', fn () => redirect()->route('pengaturan'))->name('profil');

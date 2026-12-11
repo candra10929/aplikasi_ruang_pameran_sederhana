@@ -3,10 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreKaryaRequest;
+use App\Models\Akun;
 use App\Models\Karya;
 use App\Models\Kategori;
+use App\Models\Komentar;
+use App\Models\LikeKarya;
 use App\Models\LogAktivitas;
-use App\Models\Akun;
+use App\Support\Angka;
+use App\Support\Pesan;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -116,6 +120,90 @@ class KaryaController extends Controller
         LogAktivitas::catat($request->user(), 'Hapus', 'Menghapus karya “'.$judul.'”');
 
         return redirect()->route('dashboard')->with('sukses', 'Karya berhasil dihapus.');
+    }
+
+    /** POST /karya/{karya}/like — suka / batal suka (toggle). Dipanggil kitapamer.js lewat fetch. */
+    public function like(Request $request, Karya $karya): JsonResponse|RedirectResponse
+    {
+        $akun = $request->user();
+
+        $like = LikeKarya::where('id_akun', $akun->id_akun)
+            ->where('id_karya', $karya->id_karya)
+            ->first();
+
+        if ($like) {
+            $like->delete();
+            $disukai = false;
+        } else {
+            LikeKarya::create([
+                'id_akun' => $akun->id_akun,
+                'id_karya' => $karya->id_karya,
+                'tanggal_like' => now()->toDateString(),
+            ]);
+            $disukai = true;
+
+            LogAktivitas::catat($akun, 'Like', 'Menyukai karya “'.$karya->judul.'”', $karya);
+        }
+
+        $jumlah = $karya->likes()->count();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'disukai' => $disukai,
+                'jumlah' => $jumlah,
+                'label' => Angka::ringkas($jumlah),
+            ]);
+        }
+
+        return back(fallback: route('karya.show', $karya));
+    }
+
+    /** POST /karya/{karya}/komentar — kirim komentar dari form di halaman detail karya. */
+    public function komentarStore(Request $request, Karya $karya): RedirectResponse
+    {
+        $data = $request->validate(
+            ['isi_komentar' => ['required', 'string', 'max:200']],
+            Pesan::pesan(),
+            Pesan::atribut(),
+        );
+
+        $isi = trim($data['isi_komentar']);
+
+        if ($isi === '') {
+            return back()->withErrors(['isi_komentar' => 'Komentar wajib diisi.'])->withInput();
+        }
+
+        Komentar::create([
+            'id_akun' => $request->user()->id_akun,
+            'id_karya' => $karya->id_karya,
+            'isi_komentar' => $isi,
+            'tanggal_komentar' => now()->toDateString(),
+        ]);
+
+        LogAktivitas::catat($request->user(), 'Komentar', 'Mengomentari karya “'.$karya->judul.'”', $karya);
+
+        return redirect()->to(route('karya.show', $karya).'#komentar')->with('sukses', 'Komentar terkirim.');
+    }
+
+    /** DELETE /komentar/{komentar} — boleh oleh admin, pemilik komentar, atau pemilik karya. */
+    public function komentarDestroy(Request $request, Komentar $komentar): RedirectResponse
+    {
+        $akun = $request->user();
+        $karya = $komentar->karya;
+
+        abort_unless(
+            $akun->isAdmin()
+            || (int) $komentar->id_akun === (int) $akun->id_akun
+            || ($karya && (int) $karya->id_akun === (int) $akun->id_akun),
+            403,
+            'Anda tidak boleh menghapus komentar ini.'
+        );
+
+        $komentar->delete();
+
+        LogAktivitas::catat($akun, 'Hapus', 'Menghapus komentar pada karya “'.($karya->judul ?? '-').'”', $karya);
+
+        return redirect()->to(route('karya.show', $karya).'#komentar')->with('sukses', 'Komentar dihapus.');
     }
 
     private function simpanFile($file, string $folder): string

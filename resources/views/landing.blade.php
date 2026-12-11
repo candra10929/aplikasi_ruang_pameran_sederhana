@@ -1,7 +1,7 @@
 {{--
     LANDING PAGE (desain tim, versi Blade).
     - Memakai layout & partial yang sama dengan halaman lain: navbar, footer, CSS, JS.
-    - Data dinamis dari LandingController: $galeri (karya terpopuler) dan $apresiasi (komentar terbaru).
+    - Data dinamis dari LandingController: $galeri (3 karya terpopuler) dan $apresiasi (komentar terbaru).
       Kalau database masih kosong, tampil contoh dari desain.
     - Semua kelas khusus halaman ini diawali "lp-" dan gayanya ada di public/css/kitapamer.css (bagian 6).
     - Gambar ada di public/images/landing/ (lihat public/images/README.txt).
@@ -44,9 +44,9 @@
         </div>
     </section>
 
-    {{-- GALERI DIGITAL: 6 karya terpopuler dari database ($galeri). Kalau belum ada karya, tampil contoh. --}}
+    {{-- KARYA TERPOPULER: 3 karya dengan like terbanyak dari database ($galeri). Kalau belum ada karya, tampil contoh. --}}
     <section class="lp-section">
-        <h2>Galeri Digital-mu</h2>
+        <h2>Karya Terpopuler</h2>
         <div class="lp-gallery">
             @forelse ($galeri as $karya)
                 <article class="lp-gallery__item">
@@ -62,7 +62,7 @@
                     <p>{{ \Illuminate\Support\Str::limit($karya->deskripsi, 40) }}</p>
                 </article>
             @empty
-                @foreach (['Echoes of Lights', 'Among the Flowers', 'A Moment in Focus', 'The Mountain', 'The Journey', 'Fleeting Beauty'] as $judul)
+                @foreach (['Echoes of Lights', 'Among the Flowers', 'A Moment in Focus'] as $judul)
                     <article class="lp-gallery__item">
                         <div class="kp-thumb lp-gallery__thumb">
                             <img src="{{ asset('images/landing/galeri.jpg') }}" alt="{{ $judul }}" onerror="this.remove()">

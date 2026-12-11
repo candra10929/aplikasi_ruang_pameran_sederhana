@@ -18,7 +18,7 @@ class LandingController extends Controller
             ->withCount('likes')
             ->orderByDesc('likes_count')
             ->orderByDesc('id_karya')
-            ->limit(6)
+            ->limit(3)
             ->get();
 
         $apresiasi = Komentar::with('akun')->latest('id_komentar')->limit(3)->get();

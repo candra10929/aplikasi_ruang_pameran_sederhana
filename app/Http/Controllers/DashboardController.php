@@ -39,7 +39,7 @@ class DashboardController extends Controller
         $populer = Karya::denganInfo($uid)
             ->orderByDesc('likes_count')
             ->orderByDesc('id_karya')
-            ->limit(6)
+            ->limit(3)
             ->get();
 
         $bagian = $kategori->map(fn ($k) => [

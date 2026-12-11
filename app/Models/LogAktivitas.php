@@ -14,6 +14,7 @@ class LogAktivitas extends Model
         'Upload' => 'kp-badge--green',
         'Tambah Akun' => 'kp-badge--green',
         'Like' => 'kp-badge--blue',
+        'Komentar' => 'kp-badge--blue',
         'Daftar' => 'kp-badge--blue',
         'Edit Akun' => 'kp-badge--blue',
         'Hapus' => 'kp-badge--red',
