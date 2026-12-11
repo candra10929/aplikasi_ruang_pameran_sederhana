@@ -16,7 +16,10 @@ class Login extends Controller
         ];
 
         // Mengambil status Ingat saya dari form
-        $remember = $request->has('add');
+        $remember = $request->boolean('add');
+
+        // Mengatur masa berlaku Remember Me menjadi 30 hari
+        Auth::setRememberDuration(30 * 24 * 60);
 
         if (Auth::attempt($credentials, $remember)) {
 

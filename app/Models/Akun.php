@@ -48,11 +48,6 @@ class Akun extends Authenticatable
         });
     }
 
-    // Tabel akun tidak punya kolom remember_token
-    public function getRememberTokenName(): string
-    {
-        return '';
-    }
 
     public function isAdmin(): bool
     {

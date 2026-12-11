@@ -19,7 +19,7 @@
                 <label for="pw">Password</label>
                 <input type="password" id="pw" name="pw" placeholder="Password" required>
                 <label class="add" for="add">
-                    <input type="checkbox" id="add" name="add" value="add"> Ingat saya
+                    <input type="checkbox" id="add" name="add" value="1"> Ingat saya selama 30 hari
                 </label>
 
                 @if (session('pesan_sukses'))
