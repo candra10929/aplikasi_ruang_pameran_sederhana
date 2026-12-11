@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Login_Signup;
 
 use App\Http\Controllers\Controller;
 use App\Models\Akun;
+use App\Models\LogAktivitas;
 use Illuminate\Http\Request;
 
 class Signup extends Controller
@@ -37,6 +38,8 @@ class Signup extends Controller
             'password' => $data['pw'],
             'level'    => 'user',
         ]);
+
+        LogAktivitas::catat($akun, 'Daftar', 'Membuat akun baru');
 
         // Mengarahkan pengguna ke halaman login
         return redirect('/login')

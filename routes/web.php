@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KaryaController;
 use App\Http\Controllers\LandingController;
@@ -38,7 +39,7 @@ Route::middleware('auth')->group(function () {
      * SEMENTARA: nama route di bawah ini dipanggil oleh view (navbar, kartu karya,
      * halaman detail) tapi fiturnya belum digabung. Supaya halaman tidak error,
      * semuanya diarahkan balik dengan pesan. Ganti dengan controller aslinya nanti
-     * (LikeController, KomentarController, ProfilController, Admin\AkunController, Admin\LogController).
+     * (LikeController, KomentarController, ProfilController, Admin\AkunController).
      */
     $belumTersedia = fn () => back(fallback: route('dashboard'))->with('galat', 'Fitur ini belum tersedia.');
 
@@ -52,6 +53,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('level:admin')->prefix('admin')->name('admin.')->group(function () use ($belumTersedia) {
         Route::get('/akun', $belumTersedia)->name('akun');
-        Route::get('/log', $belumTersedia)->name('log');
+        Route::get('/log', [LogController::class, 'index'])->name('log');
+        Route::get('/log/export', [LogController::class, 'export'])->name('log.export');
     });
 });
