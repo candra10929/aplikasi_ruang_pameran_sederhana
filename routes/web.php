@@ -6,6 +6,7 @@ use App\Http\Controllers\KaryaController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Login_Signup\Login;
 use App\Http\Controllers\Login_Signup\Signup;
+use App\Http\Controllers\PengaturanController;
 use Illuminate\Support\Facades\Route;
 
 // Landing page (belum login). Kalau sudah login langsung ke dashboard.
@@ -47,9 +48,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/karya/{karya}/komentar', $belumTersedia)->name('komentar.store');
     Route::delete('/komentar/{komentar}', $belumTersedia)->name('komentar.destroy');
 
-    Route::get('/profil', $belumTersedia)->name('profil');
+    // SEMENTARA: halaman Profil belum ada, jadi link "Profil" di navbar langsung ke Pengaturan Akun
+    Route::get('/profil', fn () => redirect()->route('pengaturan'))->name('profil');
     Route::get('/profil/{akun}', $belumTersedia)->name('profil.lihat');
-    Route::get('/pengaturan', $belumTersedia)->name('pengaturan');
+
+    // Pengaturan Akun (username, deskripsi/bio, password)
+    Route::get('/pengaturan', [PengaturanController::class, 'edit'])->name('pengaturan');
+    Route::put('/pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
 
     Route::middleware('level:admin')->prefix('admin')->name('admin.')->group(function () use ($belumTersedia) {
         Route::get('/akun', $belumTersedia)->name('akun');

@@ -319,6 +319,9 @@ img { max-width: 100%; }
 .kp-input-icon input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; padding: 0 8px 0 0; font: inherit; }
 .kp-input-icon .kp-eye { width: 48px; height: 100%; flex: none; border: 0; background: transparent; color: #64748b; display: grid; place-items: center; }
 .kp-input-icon .kp-eye:hover { color: #111; }
+.kp-input-icon--area { height: auto; align-items: flex-start; }
+.kp-input-icon--area > span { height: 48px; }
+.kp-input-icon--area textarea { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; padding: 12px 12px 12px 0; font: inherit; resize: vertical; }
 .kp-eye svg { width: 19px; height: 19px; }
 .kp-eye .eye-closed, .kp-eye.active .eye-open { display: none; }
 .kp-eye.active .eye-closed { display: block; }
