@@ -8,6 +8,7 @@ use App\Http\Controllers\Login_Signup\Login;
 use App\Http\Controllers\Login_Signup\Signup;
 use App\Http\Controllers\PengaturanController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\AkunController;
 
 // Landing page (belum login). Kalau sudah login langsung ke dashboard.
 Route::get('/', LandingController::class)->name('landing');
@@ -58,7 +59,8 @@ Route::middleware('auth')->group(function () {
     Route::put('/pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
 
     Route::middleware('level:admin')->prefix('admin')->name('admin.')->group(function () use ($belumTersedia) {
-        Route::get('/akun', $belumTersedia)->name('akun');
+        Route::get('/akun', [AkunController::class, 'index'])->name('akun');
+         Route::resource('akun', AkunController::class)->except(['index', 'show']);
         Route::get('/log', [LogController::class, 'index'])->name('log');
         Route::get('/log/export', [LogController::class, 'export'])->name('log.export');
     });
