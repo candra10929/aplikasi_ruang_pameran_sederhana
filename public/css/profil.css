@@ -1,0 +1,178 @@
+.kp-avatar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    font-weight: 700;
+    color: #fff;
+    background: #6366f1;
+}
+
+.kp-avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.kp-avatar[data-ada-foto] .kp-avatar__inisial {
+    visibility: hidden;
+}
+
+.kp-avatar--md {
+    width: 56px;
+    height: 56px;
+    font-size: 20px;
+}
+
+.kp-avatar--lg {
+    width: 112px;
+    height: 112px;
+    font-size: 40px;
+}
+
+.kp-avatar.av-blue {
+    background: #3b82f6;
+}
+
+.kp-avatar.av-pink {
+    background: #ec4899;
+}
+
+.kp-avatar.av-yellow {
+    background: #eab308;
+}
+
+.kp-avatar.av-green {
+    background: #22c55e;
+}
+
+.kp-avatar.av-indigo {
+    background: #6366f1;
+}
+
+.kp-avatar.av-purple {
+    background: #a855f7;
+}
+
+.kp-profil-kepala {
+    display: flex;
+    gap: 28px;
+    align-items: flex-start;
+}
+
+.kp-profil-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.kp-profil-username {
+    margin: 2px 0 12px;
+    color: #6b7280;
+}
+
+.kp-profil-bio {
+    margin: 0 0 14px;
+    max-width: 60ch;
+    overflow-wrap: anywhere;
+}
+
+.kp-profil-bio--kosong {
+    color: #6b7280;
+    font-style: italic;
+}
+
+.kp-profil-detail {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.kp-profil-detail strong {
+    color: inherit;
+    font-weight: 600;
+    margin-right: 4px;
+}
+
+.kp-profil-level {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #eef0f6;
+    color: #6b7280;
+}
+
+.kp-profil-level--admin {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.kp-profil-level--mahasiswa {
+    background: #e0e7ff;
+    color: #3730a3;
+}
+
+.kp-stat {
+    border: 1px solid rgba(0, 0, 0, .1);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+    background: #fff;
+}
+
+.kp-stat__angka {
+    display: block;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.kp-stat__label {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.kp-profil-kosong {
+    border: 1px dashed rgba(0, 0, 0, .2);
+    border-radius: 14px;
+    padding: 32px;
+    text-align: center;
+    color: #6b7280;
+}
+
+.kp-foto-baris {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+@media (max-width: 575.98px) {
+    .kp-profil-kepala {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .kp-profil-kepala .d-flex {
+        justify-content: center;
+    }
+
+    .kp-profil-detail {
+        justify-content: center;
+    }
+
+    .kp-foto-baris {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
