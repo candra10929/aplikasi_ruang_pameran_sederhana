@@ -285,11 +285,16 @@
       .value.split(",")
       .map((t) => t.trim())
       .filter(Boolean);
+    const tools = $("tools")
+      .value.split(",")
+      .map((t) => t.trim())
+      .filter(Boolean);
     const data = new FormData();
     data.append("file", currentFile);
     data.append("title", title.value.trim());
     data.append("description", description.value.trim());
     data.append("category", category.value);
+    data.append("tools", JSON.stringify(tools));
     data.append("collaborators", JSON.stringify(collaborators));
 
     setBusy(true);

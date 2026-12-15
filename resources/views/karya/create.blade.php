@@ -29,8 +29,8 @@
       </button>
 
       <nav class="main-nav" id="mainNav" aria-label="Navigasi utama">
-        <a href="#" class="nav-link">Dashboard</a>
-        <a href="#" class="nav-link">Profil</a>
+        <a href="dashboard" class="nav-link">Dashboard</a>
+        <a href="profil" class="nav-link">Profil</a>
         <button type="button" class="btn-logout">Logout</button>
       </nav>
     </div>
@@ -110,6 +110,13 @@
           placeholder="Ceritakan tentang karya Anda, inspirasi, atau makna dibalik karya ini" maxlength="1000"
           required></textarea>
         <p class="error" data-error-for="description" role="alert" hidden></p>
+      </div>
+
+      <!-- Tools -->
+      <div class="field">
+        <label class="label" for="tools"><b>Tools</b>
+          <span class="label-note">(pisahkan dengan koma)</span></label>
+        <input type="text" id="tools" name="tools" placeholder="Contoh: Procreate, Photoshop, Blender" />
       </div>
 
       <!-- Kategori & Kolaborator -->

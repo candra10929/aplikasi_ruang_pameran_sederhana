@@ -18,6 +18,7 @@ class KaryaUploadTest extends TestCase
             'title'       => 'The Fool',
             'description' => 'Ilustrasi kartu tarot.',
             'category'    => 'ilustrasi',
+            'tools'       => json_encode(['Procreate', 'Photoshop']),
             'collaborators' => json_encode(['Budi', 'Sari']),
             'file'        => UploadedFile::fake()->image('karya.jpg', 600, 400),
         ], $override);
