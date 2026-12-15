@@ -9,6 +9,7 @@ use App\Support\Pesan;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -132,7 +133,7 @@ class AkunController extends Controller
         ];
     }
 
-    private function simpanFoto($file): string
+    private function simpanFoto(UploadedFile $file): string
     {
         $nama = Str::uuid()->toString().'.'.strtolower($file->extension());
         $file->move(public_path('uploads/profil'), $nama);
