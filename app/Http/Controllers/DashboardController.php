@@ -27,7 +27,7 @@ class DashboardController extends Controller
                         ->orWhere('tools', 'like', $like)
                         ->orWhereHas('pemilik', fn ($p) => $p->where('name', 'like', $like));
                 }))
-                ->when($kat, fn ($b) => $b->where('id_kategori', $kat))
+                ->when($kat, fn ($b) => $b->whereHas('kategori', fn ($k) => $k->where('kategori.id_kategori', $kat)))
                 ->latest('id_karya')
                 ->paginate(12)
                 ->withQueryString();
@@ -45,10 +45,10 @@ class DashboardController extends Controller
         $bagian = $kategori->map(fn ($k) => [
             'judul' => $k->jenis_kategori,
             'id' => $k->id_kategori,
-            'karya' => Karya::denganInfo($uid)->where('id_kategori', $k->id_kategori)->latest('id_karya')->limit(3)->get(),
+            'karya' => Karya::denganInfo($uid)->whereHas('kategori', fn ($q) => $q->where('kategori.id_kategori', $k->id_kategori))->latest('id_karya')->limit(3)->get(),
         ]);
 
-        $tanpaKategori = Karya::denganInfo($uid)->whereNull('id_kategori')->latest('id_karya')->limit(3)->get();
+        $tanpaKategori = Karya::denganInfo($uid)->doesntHave('kategori')->latest('id_karya')->limit(3)->get();
         if ($tanpaKategori->isNotEmpty()) {
             $bagian->push(['judul' => 'Lainnya', 'id' => null, 'karya' => $tanpaKategori]);
         }

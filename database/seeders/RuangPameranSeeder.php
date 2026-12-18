@@ -28,7 +28,8 @@ class RuangPameranSeeder extends Seeder
     private const KOLOM = [
         'kategori' => ['id_kategori', 'jenis_kategori'],
         'akun' => ['id_akun', 'name', 'username', 'password', 'level', 'bio', 'jurusan', 'program_studi', 'foto_profil', 'tanggal_daftar'],
-        'karya' => ['id_karya', 'id_akun', 'id_kategori', 'judul', 'deskripsi', 'tools', 'file_karya', 'tanggal_upload', 'thumbnail'],
+        'karya' => ['id_karya', 'id_akun', 'judul', 'deskripsi', 'tools', 'file_karya', 'tanggal_upload', 'thumbnail'],
+        'karya_kategori' => ['id_karya', 'id_kategori'],
         'kolaborator' => ['id_karya', 'id_akun'],
         'komentar' => ['id_komentar', 'id_akun', 'id_karya', 'isi_komentar', 'tanggal_komentar'],
         'like_karya' => ['id_like', 'id_akun', 'id_karya', 'tanggal_like'],
@@ -90,21 +91,42 @@ class RuangPameranSeeder extends Seeder
     private function dataKarya(): array
     {
         return [
-            // id_karya, id_akun, id_kategori, judul, deskripsi, tools, file_karya, tanggal_upload, thumbnail
-            [1, 5, 1, 'Echoes of Lights', 'The light that shines on dreams', 'Procreate', 'uploads/karya/demo-1.jpg', '2026-10-25', null],
-            [2, 4, 1, 'Among the Flowers', 'Soothing natural beauty', 'Photoshop', 'uploads/karya/demo-2.jpg', '2026-10-25', null],
-            [4, 5, 1, 'Pinky Ribbon Cat', 'Pinky cat for pinky boy.', 'Illustrator', 'uploads/karya/demo-4.jpg', '2026-10-25', null],
-            [5, 4, 1, 'Dirty Mirror', 'Dirtiest side of person', 'Photoshop', 'uploads/karya/demo-5.jpg', '2026-10-25', null],
-            [6, 6, 1, 'The Swing', 'Beauty on the swing', 'Procreate', 'uploads/karya/demo-6.jpg', '2026-10-25', null],
-            [7, 5, 2, 'The Mountain', 'Highest thing and beauty at the same time', 'Lightroom', 'uploads/karya/demo-7.jpg', '2026-10-25', null],
-            [8, 4, 2, 'The Journey', 'Flowing adventure', 'Lightroom', 'uploads/karya/demo-8.jpg', '2026-10-25', null],
-            [9, 6, 2, 'Framing Beauty', 'Beauty memorable per frame', 'Lightroom', 'uploads/karya/demo-9.jpg', '2026-10-25', null],
-            [10, 7, 3, 'Traces by the Lake', 'Mysterious traces was found by the lake', 'Premiere Pro', 'uploads/karya/demo-10.mp4', '2026-10-25', null],
-            [11, 4, 13, 'Kucing Beyblade', 'Kucingnya bisa mutar-mutar like a beyblade.', 'Photoshop, Figma', 'uploads/karya/demo-11.jpg', '2026-10-25', null],
-            [12, 4, 6, 'Poster B', 'Poster kegiatan kampus', 'Illustrator', 'uploads/karya/demo-12.jpg', '2026-10-25', null],
-            [13, 4, 6, 'Poster C', 'Poster seminar teknologi', 'Illustrator', 'uploads/karya/demo-13.jpg', '2026-10-25', null],
-            [14, 4, 6, 'Poster D', 'Poster lomba desain', 'Illustrator', 'uploads/karya/demo-14.jpg', '2026-10-25', null],
-            [15, 5, 10, 'drawio', 'testing drawio', 'drawio', 'uploads/karya/94ea53b8-8a6b-4290-a484-9347106b22ee.png', '2026-10-25', 'uploads/thumbnail/9a52e7a9-5543-4537-bee9-f9ae68f0d74d.png'],
+            // id_karya, id_akun, judul, deskripsi, tools, file_karya, tanggal_upload, thumbnail
+            [1, 5, 'Echoes of Lights', 'The light that shines on dreams', 'Procreate', 'uploads/karya/demo-1.jpg', '2026-10-25', null],
+            [2, 4, 'Among the Flowers', 'Soothing natural beauty', 'Photoshop', 'uploads/karya/demo-2.jpg', '2026-10-25', null],
+            [4, 5, 'Pinky Ribbon Cat', 'Pinky cat for pinky boy.', 'Illustrator', 'uploads/karya/demo-4.jpg', '2026-10-25', null],
+            [5, 4, 'Dirty Mirror', 'Dirtiest side of person', 'Photoshop', 'uploads/karya/demo-5.jpg', '2026-10-25', null],
+            [6, 6, 'The Swing', 'Beauty on the swing', 'Procreate', 'uploads/karya/demo-6.jpg', '2026-10-25', null],
+            [7, 5, 'The Mountain', 'Highest thing and beauty at the same time', 'Lightroom', 'uploads/karya/demo-7.jpg', '2026-10-25', null],
+            [8, 4, 'The Journey', 'Flowing adventure', 'Lightroom', 'uploads/karya/demo-8.jpg', '2026-10-25', null],
+            [9, 6, 'Framing Beauty', 'Beauty memorable per frame', 'Lightroom', 'uploads/karya/demo-9.jpg', '2026-10-25', null],
+            [10, 7, 'Traces by the Lake', 'Mysterious traces was found by the lake', 'Premiere Pro', 'uploads/karya/demo-10.mp4', '2026-10-25', null],
+            [11, 4, 'Kucing Beyblade', 'Kucingnya bisa mutar-mutar like a beyblade.', 'Photoshop, Figma', 'uploads/karya/demo-11.jpg', '2026-10-25', null],
+            [12, 4, 'Poster B', 'Poster kegiatan kampus', 'Illustrator', 'uploads/karya/demo-12.jpg', '2026-10-25', null],
+            [13, 4, 'Poster C', 'Poster seminar teknologi', 'Illustrator', 'uploads/karya/demo-13.jpg', '2026-10-25', null],
+            [14, 4, 'Poster D', 'Poster lomba desain', 'Illustrator', 'uploads/karya/demo-14.jpg', '2026-10-25', null],
+            [15, 5, 'drawio', 'testing drawio', 'drawio', 'uploads/karya/94ea53b8-8a6b-4290-a484-9347106b22ee.png', '2026-10-25', 'uploads/thumbnail/9a52e7a9-5543-4537-bee9-f9ae68f0d74d.png'],
+        ];
+    }
+
+    /** karya_kategori: 13 baris */
+    private function dataKaryaKategori(): array
+    {
+        return [
+            // id_karya, id_kategori
+            [1, 1],
+            [2, 1],
+            [4, 1],
+            [5, 1],
+            [6, 1],
+            [7, 2],
+            [8, 2],
+            [9, 2],
+            [10, 3],
+            [12, 6],
+            [13, 6],
+            [14, 6],
+            [15, 10],
         ];
     }
 

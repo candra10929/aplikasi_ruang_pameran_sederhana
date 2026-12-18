@@ -32,7 +32,11 @@
                             </li>
                         @endif
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('profil*', 'pengaturan*') ? 'active' : '' }}" href="{{ route('profil') }}">Profil</a>
+                            @if (auth()->user()->isMahasiswa())
+                                <a class="nav-link {{ request()->routeIs('profil*', 'pengaturan*') ? 'active' : '' }}" href="{{ route('profil') }}">Profil</a>
+                            @else
+                                <a class="nav-link {{ request()->routeIs('pengaturan*') ? 'active' : '' }}" href="{{ route('pengaturan') }}">Pengaturan</a>
+                            @endif
                         </li>
                         <li class="nav-item">
                             <form method="POST" action="{{ route('logout') }}" class="m-0"

@@ -26,6 +26,10 @@ class ProfilController extends Controller
     /** GET /profil/{akun} */
     public function lihat(Request $request, Akun $akun): View
     {
+        abort_unless($akun->isMahasiswa(), 403, 'Hanya profil mahasiswa yang bisa dilihat.');
+
+        $uid = $request->user()->id_akun;
+
         $uid = $request->user()->id_akun;
 
         $karya = $akun->karya()

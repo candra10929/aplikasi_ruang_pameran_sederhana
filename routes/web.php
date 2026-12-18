@@ -52,9 +52,13 @@ Route::middleware('auth')->group(function () {
     Route::delete('/komentar/{komentar}', [KaryaController::class, 'komentarDestroy'])->name('komentar.destroy');
 
     // Profil
-    Route::get('/profil', [ProfilController::class, 'saya'])->name('profil');
-    Route::get('/profil/edit', [ProfilController::class, 'edit'])->name('profil.edit');
-    Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+    Route::middleware('level:mahasiswa')->group(function () {
+        Route::get('/profil', [ProfilController::class, 'saya'])->name('profil');
+        Route::get('/profil/edit', [ProfilController::class, 'edit'])->name('profil.edit');
+        Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+    });
+
+    // Lihat profil orang lain (dibatasi di controller: hanya profil mahasiswa)
     Route::get('/profil/{akun}', [ProfilController::class, 'lihat'])->name('profil.lihat');
 
     // Pengaturan Akun (username, deskripsi/bio, password)

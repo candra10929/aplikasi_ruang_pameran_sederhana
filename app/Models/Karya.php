@@ -17,7 +17,6 @@ class Karya extends Model
 
     protected $fillable = [
         'id_akun',
-        'id_kategori',
         'judul',
         'deskripsi',
         'tools',
@@ -77,9 +76,11 @@ class Karya extends Model
         return $this->belongsTo(Akun::class, 'id_akun', 'id_akun');
     }
 
-    public function kategori(): BelongsTo
+    /** Kategori karya ini (tabel pivot karya_kategori) */
+    public function kategori(): BelongsToMany
     {
-        return $this->belongsTo(Kategori::class, 'id_kategori', 'id_kategori');
+        return $this->belongsToMany(Kategori::class, 'karya_kategori', 'id_karya', 'id_kategori')
+            ->orderBy('jenis_kategori');
     }
 
     /** Akun-akun yang menjadi kolaborator karya ini */

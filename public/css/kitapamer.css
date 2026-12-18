@@ -271,11 +271,18 @@ img { max-width: 100%; }
 .kp-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .kp-comment__meta { display: flex; flex-direction: column; font-size: .8rem; line-height: 1.35; }
 .kp-comment__meta strong { font-weight: 500; }
+.kp-comment__meta strong a { color: inherit; transition: color .15s ease; }
+.kp-comment__meta strong a:hover { color: var(--kp-blue); }
 .kp-comment__meta span { color: var(--kp-soft); }
 .kp-comment__text { margin: 6px 0 0; font-size: 1.05rem; overflow-wrap: anywhere; }
 .kp-comment__del { position: absolute; top: 0; right: 0; background: none; border: 0; color: var(--kp-soft); font-size: 1.1rem; line-height: 1; }
 .kp-comment__del:hover { color: var(--kp-danger); }
 .kp-divider { border: 0; border-top: 1px solid var(--kp-border); margin: 32px 0 0; opacity: 1; }
+.kp-detail__box {
+    border: 1px solid var(--kp-border);
+    padding: 20px 24px 24px;
+    background: var(--kp-bg);
+}
 
 /* ---------- 9. UNGGAH KARYA ---------- */
 .kp-upload-card {
