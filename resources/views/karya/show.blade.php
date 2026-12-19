@@ -36,7 +36,7 @@
         <div class="col-lg-7">
             <div class = "kp-detail__box">
                 <div class="d-flex flex-wrap gap-2 mb-3">
-                    @if ($karya->kategori)<span class="kp-tag">{{ $karya->kategori->jenis_kategori }}</span>@endif
+                    @foreach ($karya->kategori as $kat)<span class="kp-tag">{{ $kat->jenis_kategori }}</span>@endforeach
                 </div>
 
                 <div class="d-flex justify-content-between align-items-center gap-3">

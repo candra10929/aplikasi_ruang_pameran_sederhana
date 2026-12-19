@@ -122,13 +122,16 @@
       <!-- Kategori & Kolaborator -->
       <div class="row">
         <div class="field">
-          <label class="label" for="category">Kategori <span aria-hidden="true">*</span></label>
-          <select id="category" name="category" required>
-            <option value="" disabled selected>Pilih kategori</option>
+          <span class="label" id="categoryLabel">Kategori <span aria-hidden="true">*</span>
+            <span class="label-note">(pilih satu atau lebih, maks. {{ \App\Http\Requests\StoreKaryaRequest::MAX_KATEGORI }})</span></span>
+          <div id="category" class="check-group" role="group" aria-labelledby="categoryLabel" tabindex="-1">
             @foreach ($kategori as $k)
-            <option value="{{ $k->id_kategori }}">{{ $k->jenis_kategori }}</option>
+            <label class="check-chip">
+              <input type="checkbox" name="category[]" value="{{ $k->id_kategori }}" />
+              <span>{{ $k->jenis_kategori }}</span>
+            </label>
             @endforeach
-          </select>
+          </div>
           <p class="error" data-error-for="category" role="alert" hidden></p>
         </div>
 

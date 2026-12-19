@@ -14,6 +14,7 @@ use App\Support\Pesan;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Throwable;
@@ -68,13 +69,19 @@ class KaryaController extends Controller
         $path = $this->simpanFile($request->file('file'), 'karya');
 
         try {
-            $karya = Karya::create([
-                'id_akun'     => $akun->id_akun,
-                'id_kategori' => $data['category'],
-                'judul'       => $data['title'],
-                'deskripsi'   => $data['description'],
-                'file_karya'  => $path,
-            ]);
+            // Karya + kategori (pivot karya_kategori) disimpan sekaligus: gagal satu, batal semua
+            $karya = DB::transaction(function () use ($akun, $data, $path) {
+                $karya = Karya::create([
+                    'id_akun'    => $akun->id_akun,
+                    'judul'      => $data['title'],
+                    'deskripsi'  => $data['description'],
+                    'file_karya' => $path,
+                ]);
+
+                $karya->kategori()->sync($data['category']);
+
+                return $karya;
+            });
 
             // Kolaborator: nama/username yang diketik dicocokkan dengan tabel akun
             $kolab = $data['collaborators'] ?? [];

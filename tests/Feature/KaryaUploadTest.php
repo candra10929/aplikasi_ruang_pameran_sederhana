@@ -2,61 +2,110 @@
 
 namespace Tests\Feature;
 
+use App\Models\Akun;
 use App\Models\Karya;
+use App\Models\Kategori;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class KaryaUploadTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function payload(array $override = []): array
+    private function mahasiswa(): Akun
+    {
+        return Akun::create([
+            'name' => 'Mahasiswa Uji',
+            'username' => 'mhs'.random_int(100, 999),
+            'password' => 'password',
+            'level' => 'mahasiswa',
+        ]);
+    }
+
+    /** @param  array<int,int>  $kategori id_kategori yang dikirim sebagai category[] */
+    private function payload(array $kategori, array $override = []): array
     {
         return array_merge([
-            'title'       => 'The Fool',
-            'description' => 'Ilustrasi kartu tarot.',
-            'category'    => 'ilustrasi',
-            'tools'       => json_encode(['Procreate', 'Photoshop']),
-            'collaborators' => json_encode(['Budi', 'Sari']),
-            'file'        => UploadedFile::fake()->image('karya.jpg', 600, 400),
+            'title'         => 'The Fool',
+            'description'   => 'Ilustrasi kartu tarot.',
+            'category'      => $kategori,
+            'tools'         => json_encode(['Procreate', 'Photoshop']),
+            'collaborators' => json_encode([]),
+            'file'          => UploadedFile::fake()->image('karya.jpg', 600, 400),
         ], $override);
     }
 
-    public function test_halaman_unggah_tampil(): void
+    public function test_halaman_unggah_menampilkan_kategori_sebagai_checkbox(): void
     {
-        $this->get(route('karya.create'))->assertOk()->assertSee('Unggah Karya Anda');
+        Kategori::create(['jenis_kategori' => 'Ilustrasi']);
+
+        $this->actingAs($this->mahasiswa())
+            ->get(route('karya.create'))
+            ->assertOk()
+            ->assertSee('Unggah Karya Anda')
+            ->assertSee('name="category[]"', false)
+            ->assertSee('Ilustrasi');
     }
 
-    public function test_unggah_berhasil(): void
+    public function test_unggah_dengan_beberapa_kategori_tersimpan_di_pivot(): void
     {
-        Storage::fake('public');
+        $a = Kategori::create(['jenis_kategori' => 'Ilustrasi']);
+        $b = Kategori::create(['jenis_kategori' => 'Poster']);
 
-        $res = $this->postJson(route('karya.store'), $this->payload());
+        $res = $this->actingAs($this->mahasiswa())
+            ->postJson(route('karya.store'), $this->payload([$a->id_kategori, $b->id_kategori]));
 
         $res->assertCreated()->assertJson(['ok' => true]);
+
         $karya = Karya::firstOrFail();
-        $this->assertSame(['Budi', 'Sari'], $karya->collaborators);
-        Storage::disk('public')->assertExists('karya/' . $karya->file_name);
+        $this->assertEqualsCanonicalizing(
+            [$a->id_kategori, $b->id_kategori],
+            $karya->kategori()->pluck('kategori.id_kategori')->all()
+        );
+
+        @unlink(public_path($karya->file_karya));
     }
 
     public function test_format_tidak_didukung_ditolak(): void
     {
-        Storage::fake('public');
+        $k = Kategori::create(['jenis_kategori' => 'Ilustrasi']);
 
-        $this->postJson(route('karya.store'), $this->payload([
-            'file' => UploadedFile::fake()->create('dok.pdf', 10, 'application/pdf'),
-        ]))->assertStatus(422)->assertJsonValidationErrors('file');
+        $this->actingAs($this->mahasiswa())
+            ->postJson(route('karya.store'), $this->payload([$k->id_kategori], [
+                'file' => UploadedFile::fake()->create('dok.pdf', 10, 'application/pdf'),
+            ]))->assertStatus(422)->assertJsonValidationErrors('file');
+
+        $this->assertDatabaseCount('karya', 0);
+    }
+
+    public function test_kategori_wajib_minimal_satu(): void
+    {
+        $this->actingAs($this->mahasiswa())
+            ->postJson(route('karya.store'), $this->payload([]))
+            ->assertStatus(422)->assertJsonValidationErrors('category');
 
         $this->assertDatabaseCount('karya', 0);
     }
 
     public function test_kategori_tidak_valid_ditolak(): void
     {
-        Storage::fake('public');
+        $this->actingAs($this->mahasiswa())
+            ->postJson(route('karya.store'), $this->payload([9999]))
+            ->assertStatus(422)->assertJsonValidationErrors('category.0');
 
-        $this->postJson(route('karya.store'), $this->payload(['category' => 'ngawur']))
+        $this->assertDatabaseCount('karya', 0);
+    }
+
+    public function test_kategori_melebihi_batas_ditolak(): void
+    {
+        $ids = [];
+        for ($i = 1; $i <= 6; $i++) {
+            $ids[] = Kategori::create(['jenis_kategori' => "Kategori $i"])->id_kategori;
+        }
+
+        $this->actingAs($this->mahasiswa())
+            ->postJson(route('karya.store'), $this->payload($ids))
             ->assertStatus(422)->assertJsonValidationErrors('category');
     }
 }

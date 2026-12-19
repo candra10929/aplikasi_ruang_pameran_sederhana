@@ -161,7 +161,14 @@
   /* ---------- validasi ---------- */
   const title = $("title");
   const description = $("description");
-  const category = $("category");
+  const category = $("category"); // wadah checkbox name="category[]"
+  const MAX_KATEGORI = 5; // samakan dengan StoreKaryaRequest::MAX_KATEGORI
+  const categoryBoxes = () =>
+    Array.from(category.querySelectorAll('input[type="checkbox"]'));
+  const selectedCategories = () =>
+    categoryBoxes()
+      .filter((c) => c.checked)
+      .map((c) => c.value);
 
   function validate() {
     let ok = true;
@@ -186,8 +193,11 @@
       bad(description);
     } else setFieldError(description, "");
 
-    if (!category.value) {
-      setFieldError(category, "Pilih salah satu kategori.");
+    if (selectedCategories().length === 0) {
+      setFieldError(category, "Pilih minimal satu kategori.");
+      bad(category);
+    } else if (selectedCategories().length > MAX_KATEGORI) {
+      setFieldError(category, `Pilih maksimal ${MAX_KATEGORI} kategori.`);
       bad(category);
     } else setFieldError(category, "");
 
@@ -198,7 +208,7 @@
     return ok;
   }
 
-  [title, description, category].forEach((el) =>
+  [title, description].forEach((el) =>
     el.addEventListener("input", () => setFieldError(el, "")),
   );
   category.addEventListener("change", () => setFieldError(category, ""));
@@ -293,7 +303,7 @@
     data.append("file", currentFile);
     data.append("title", title.value.trim());
     data.append("description", description.value.trim());
-    data.append("category", category.value);
+    selectedCategories().forEach((id) => data.append("category[]", id));
     data.append("tools", JSON.stringify(tools));
     data.append("collaborators", JSON.stringify(collaborators));
 

@@ -14,6 +14,9 @@ class StoreKaryaRequest extends FormRequest
 
     public const MAX_SIZE_KB = 50 * 1024; // 50 MB
 
+    /** Jumlah kategori maksimal per karya. */
+    public const MAX_KATEGORI = 5;
+
     /** Hanya akun mahasiswa yang boleh mengunggah karya. */
     public function authorize(): bool
     {
@@ -38,7 +41,14 @@ class StoreKaryaRequest extends FormRequest
             ->values()
             ->all();
 
-        $this->merge(['collaborators' => $names]);
+        // Kategori boleh lebih dari satu; nilai tunggal tetap diterima dan dibungkus jadi array
+        $kategori = $this->input('category');
+        $kategori = is_array($kategori) ? $kategori : ($kategori === null || $kategori === '' ? [] : [$kategori]);
+
+        $this->merge([
+            'collaborators' => $names,
+            'category'      => array_values($kategori),
+        ]);
     }
 
     public function rules(): array
@@ -46,7 +56,8 @@ class StoreKaryaRequest extends FormRequest
         return [
             'title'       => ['required', 'string', 'max:100'],
             'description' => ['required', 'string', 'max:1000'],
-            'category'    => ['required', 'integer', 'exists:kategori,id_kategori'],
+            'category'    => ['required', 'array', 'min:1', 'max:' . self::MAX_KATEGORI],
+            'category.*'  => ['integer', 'distinct', 'exists:kategori,id_kategori'],
             'collaborators'   => ['nullable', 'array', 'max:10'],
             'collaborators.*' => ['string', 'max:30'],
             'file'        => [
@@ -65,9 +76,13 @@ class StoreKaryaRequest extends FormRequest
             'title.max'            => 'Judul wajib diisi (maksimal 100 karakter).',
             'description.required' => 'Deskripsi wajib diisi (maksimal 1000 karakter).',
             'description.max'      => 'Deskripsi wajib diisi (maksimal 1000 karakter).',
-            'category.required'    => 'Kategori tidak valid.',
-            'category.integer'     => 'Kategori tidak valid.',
-            'category.exists'      => 'Kategori tidak valid.',
+            'category.required'    => 'Pilih minimal satu kategori.',
+            'category.min'         => 'Pilih minimal satu kategori.',
+            'category.array'       => 'Kategori tidak valid.',
+            'category.max'         => 'Pilih maksimal ' . self::MAX_KATEGORI . ' kategori.',
+            'category.*.integer'   => 'Kategori tidak valid.',
+            'category.*.distinct'  => 'Kategori tidak boleh dipilih dua kali.',
+            'category.*.exists'    => 'Kategori tidak valid.',
             'file.required'        => 'File karya belum dipilih.',
             'file.file'            => 'Gagal menerima file.',
             'file.uploaded'        => 'Ukuran file melebihi batas.',
