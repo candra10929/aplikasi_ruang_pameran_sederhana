@@ -20,6 +20,7 @@ class Pesan
             'image' => ':attribute harus berupa gambar.',
             'mimes' => 'Format :attribute harus :values.',
             'alpha_dash' => ':attribute hanya boleh berisi huruf, angka, strip (-) dan garis bawah (_).',
+            'required_with' => ':attribute wajib diisi untuk mengganti kata sandi.',
             'current_password' => 'Kata sandi saat ini salah.',
             'different' => 'Kata sandi baru harus berbeda dari kata sandi lama.',
             'uploaded' => 'Unggahan :attribute gagal (ukuran file melebihi batas server).',

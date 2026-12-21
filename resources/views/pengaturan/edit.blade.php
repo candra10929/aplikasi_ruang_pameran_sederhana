@@ -10,11 +10,22 @@
 
 <div class="kp-container py-4 py-md-5">
     <h1 class="kp-page-title mb-2">Pengaturan Akun</h1>
-    <p class="kp-page-sub mb-4">Ubah nama pengguna, deskripsi, dan kata sandi akun Anda untuk menjaga keamanan akun.</p>
+    <p class="kp-page-sub mb-4">Ubah nama, nama pengguna, dan deskripsi akun Anda. Kata sandi hanya perlu diisi kalau ingin menggantinya.</p>
 
     <form method="POST" action="{{ route('pengaturan.update') }}" class="kp-settings-card" novalidate>
         @csrf
         @method('PUT')
+
+        {{-- Nama (kolom name) --}}
+        <div class="mb-3">
+            <label class="form-label" for="name">Nama</label>
+            <div class="kp-input-icon @error('name') is-invalid @enderror">
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/></svg></span>
+                <input type="text" id="name" name="name" value="{{ old('name', $akun->name) }}"
+                    maxlength="100" autocomplete="name" required>
+            </div>
+            @error('name')<p class="form-text-error">{{ $message }}</p>@enderror
+        </div>
 
         {{-- Nama Pengguna (kolom username) --}}
         <div class="mb-3">
@@ -38,13 +49,17 @@
             @error('bio')<p class="form-text-error">{{ $message }}</p>@enderror
         </div>
 
+        <hr class="my-4">
+        <h2 class="h6 mb-1">Ganti Kata Sandi (opsional)</h2>
+        <p class="kp-page-sub small mb-3">Kosongkan bagian ini kalau tidak ingin mengganti kata sandi.</p>
+
         {{-- Kata Sandi saat ini --}}
         <div class="mb-3">
             <label class="form-label" for="password_lama">Kata Sandi saat ini</label>
             <div class="kp-input-icon @error('password_lama') is-invalid @enderror">
                 <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>
                 <input type="password" id="password_lama" name="password_lama" autocomplete="current-password"
-                    placeholder="Wajib diisi untuk menyimpan perubahan" required>
+                    placeholder="Diisi hanya jika mengganti kata sandi">
                 <button type="button" class="kp-eye" data-target="password_lama" aria-label="Lihat kata sandi">{!! $mata !!}</button>
             </div>
             @error('password_lama')<p class="form-text-error">{{ $message }}</p>@enderror
