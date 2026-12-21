@@ -17,10 +17,10 @@ Route::redirect('/daftar', '/signup');
 
 // Halaman Login & Signup (hanya untuk yang BELUM login)
 Route::middleware('guest')->group(function () {
-    Route::get('/login', fn () => view('Login.Login'))->name('login');
+    Route::get('/login', fn() => view('Login.Login'))->name('login');
     Route::post('/login', [Login::class, 'login'])->name('login.proses');
 
-    Route::get('/signup', fn () => view('Login.Signup'))->name('register');
+    Route::get('/signup', fn() => view('Login.Signup'))->name('register');
     Route::post('/signup', [Signup::class, 'store'])->name('register.proses');
 });
 
@@ -44,7 +44,7 @@ Route::middleware('auth')->group(function () {
      * semuanya diarahkan balik dengan pesan. Ganti dengan controller aslinya nanti
      * (ProfilController, Admin\AkunController).
      */
-    $belumTersedia = fn () => back(fallback: route('dashboard'))->with('galat', 'Fitur ini belum tersedia.');
+    $belumTersedia = fn() => back(fallback: route('dashboard'))->with('galat', 'Fitur ini belum tersedia.');
 
     // Like & komentar
     Route::post('/karya/{karya}/like', [KaryaController::class, 'like'])->name('karya.like');
@@ -56,6 +56,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/profil', [ProfilController::class, 'saya'])->name('profil');
         Route::get('/profil/edit', [ProfilController::class, 'edit'])->name('profil.edit');
         Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+        Route::post('/karya/{karya}/pin', [ProfilController::class, 'pin'])->name('karya.pin');
     });
 
     // Lihat profil orang lain (dibatasi di controller: hanya profil mahasiswa)
@@ -67,7 +68,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('level:admin')->prefix('admin')->name('admin.')->group(function () use ($belumTersedia) {
         Route::get('/akun', [AkunController::class, 'index'])->name('akun');
-         Route::resource('akun', AkunController::class)->except(['index', 'show']);
+        Route::resource('akun', AkunController::class)->except(['index', 'show']);
         Route::get('/log', [LogController::class, 'index'])->name('log');
         Route::get('/log/export', [LogController::class, 'export'])->name('log.export');
     });

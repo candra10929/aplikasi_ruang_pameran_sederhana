@@ -21,15 +21,18 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="p-nama">Nama</label>
-                        <input type="text" id="p-nama" class="form-control" value="{{ $akun->name }}" readonly tabindex="-1" style="pointer-events: none;">
+                        <input type="text" id="p-nama" class="form-control" value="{{ $akun->name }}" readonly tabindex="-1"
+                            style="pointer-events: none;">
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="p-username">Nama Pengguna</label>
-                        <input type="text" id="p-username" class="form-control" value="{{ $akun->username }}" readonly tabindex="-1" style="pointer-events: none;">
+                        <input type="text" id="p-username" class="form-control" value="{{ $akun->username }}" readonly
+                            tabindex="-1" style="pointer-events: none;">
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="p-bio">Deskripsi</label>
-                        <textarea id="p-bio" class="form-control" rows="3" readonly tabindex="-1" style="pointer-events: none;">{{ $akun->bio }}</textarea>
+                        <textarea id="p-bio" class="form-control" rows="3" readonly tabindex="-1"
+                            style="pointer-events: none;">{{ $akun->bio }}</textarea>
                     </div>
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
@@ -65,19 +68,20 @@
 
             @forelse ($karya as $item)
                 @if ($loop->first)<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">@endif
-                    <div class="col">@include('partials.karya-card', ['karya' => $item])</div>
+                    <div class="col">@include('partials.karya-card', ['karya' => $item, 'pinInfo' => true, 'bisaPin' => $milikSendiri])</div>
                 @if ($loop->last)</div>@endif
             @empty
                 <div class="kp-empty">
-                    <p class="mb-2">
+                    <p class="mb-0">
                         {{ $milikSendiri ? 'Kamu belum mengunggah karya.' : $akun->name . ' belum mengunggah karya.' }}</p>
-                    @if ($milikSendiri && $akun->isMahasiswa())
-                        <a href="{{ route('karya.create') }}" class="btn btn-primary btn-sm">Unggah karya</a>
-                    @endif
                 </div>
             @endforelse
-        </section>
 
+            @if ($milikSendiri && $akun->isMahasiswa())
+                <a href="{{ route('karya.create') }}" class="btn btn-primary w-100 mt-4">Unggah karya</a>
+            @endif
+        </section>
+        
         {{-- Kolaborasi --}}
         @if ($kolaborasi->isNotEmpty())
             <section class="mt-5">

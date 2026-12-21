@@ -29,6 +29,7 @@ class Karya extends Model
     {
         return [
             'tanggal_upload' => 'date',
+            'is_pinned' => 'boolean',
         ];
     }
 
@@ -40,8 +41,8 @@ class Karya extends Model
     {
         return $query->with(['pemilik', 'kategori'])
             ->withCount('likes')
-            ->when($idAkun, fn (Builder $q) => $q->withExists([
-                'likes as disukai' => fn ($l) => $l->where('id_akun', $idAkun),
+            ->when($idAkun, fn(Builder $q) => $q->withExists([
+                'likes as disukai' => fn($l) => $l->where('id_akun', $idAkun),
             ]));
     }
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Akun;
 use App\Models\Komentar;
+use App\Models\Karya;
 use App\Models\LikeKarya;
 use App\Models\LogAktivitas;
 use Illuminate\Http\RedirectResponse;
@@ -34,6 +35,7 @@ class ProfilController extends Controller
 
         $karya = $akun->karya()
             ->denganInfo($uid)
+            ->orderByDesc('is_pinned')
             ->latest('id_karya')
             ->get();
 
@@ -105,6 +107,17 @@ class ProfilController extends Controller
 
         return redirect()->route('profil.lihat', $akun->id_akun)
             ->with('sukses', 'Profil berhasil diperbarui.');
+    }
+
+    /** POST /karya/{karya}/pin */
+    public function pin(Request $request, Karya $karya): RedirectResponse
+    {
+        abort_unless((int) $karya->id_akun === (int) $request->user()->id_akun, 403);
+
+        $karya->is_pinned = !$karya->is_pinned;
+        $karya->save();
+
+        return back()->with('sukses', $karya->is_pinned ? 'Karya di-pin.' : 'Pin karya dilepas.');
     }
 
     private function bersihkan(?string $teks): ?string
