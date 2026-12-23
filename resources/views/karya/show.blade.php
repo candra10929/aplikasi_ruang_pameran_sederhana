@@ -117,7 +117,7 @@
         <h2 class="kp-section-title">Karya Lain dari Author</h2>
         <div class="row g-4">
             @foreach ($karyaAuthor as $k)
-                <div class="col-sm-6 col-lg-4">@include('partials.karya-card', ['karya' => $k, 'deskripsi' => false])</div>
+                <div class="col-6 col-lg-4">@include('partials.karya-card', ['karya' => $k, 'deskripsi' => false])</div>
             @endforeach
         </div>
     @endif
@@ -127,7 +127,7 @@
         <h2 class="kp-section-title">Karya Lain Mahasiswa</h2>
         <div class="row g-4">
             @foreach ($karyaMahasiswa as $k)
-                <div class="col-sm-6 col-lg-4">@include('partials.karya-card', ['karya' => $k])</div>
+                <div class="col-6 col-lg-4">@include('partials.karya-card', ['karya' => $k])</div>
             @endforeach
         </div>
     @endif

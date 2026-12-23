@@ -67,7 +67,7 @@
             <h2 class="h4 fw-bold mb-3">Karya ({{ $karya->count() }})</h2>
 
             @forelse ($karya as $item)
-                @if ($loop->first)<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">@endif
+                @if ($loop->first)<div class="row row-cols-2 row-cols-lg-3 g-4">@endif
                     <div class="col">@include('partials.karya-card', ['karya' => $item, 'pinInfo' => true, 'bisaPin' => $milikSendiri])</div>
                 @if ($loop->last)</div>@endif
             @empty
@@ -86,7 +86,7 @@
         @if ($kolaborasi->isNotEmpty())
             <section class="mt-5">
                 <h2 class="h4 fw-bold mb-3">Kolaborasi ({{ $kolaborasi->count() }})</h2>
-                <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+                <div class="row row-cols-2 row-cols-lg-3 g-4">
                     @foreach ($kolaborasi as $item)
                         <div class="col">@include('partials.karya-card', ['karya' => $item])</div>
                     @endforeach

@@ -240,7 +240,7 @@ img { max-width: 100%; }
 .kp-search-bar input { height: 46px; padding-left: 44px; border-radius: 999px; border-color: rgba(255, 255, 255, .8); background: rgba(255, 255, 255, .92); }
 .kp-search-bar svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: #666; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .kp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.kp-chip { display: inline-flex; align-items: center; height: 28px; padding: 0 13px; border-radius: 14px; background: var(--kp-tag); color: #333; font-size: .75rem; font-weight: 500; }
+.kp-chip { display: inline-flex; align-items: center; height: 28px; padding: 0 13px; border: 0; border-radius: 14px; background: var(--kp-tag); color: #333; font-size: .75rem; font-weight: 500; }
 .kp-chip:hover { background: #d8c7f8; color: #222; }
 .kp-chip.active { background: var(--kp-navy); color: #fff; }
 .kp-empty { text-align: center; color: var(--kp-muted); padding: 48px 0; }
@@ -399,3 +399,12 @@ img { max-width: 100%; }
 .kp-lightbox img { width: 100%; max-height: 86vh; object-fit: contain; }
 .kp-lightbox .btn-close { position: absolute; top: 8px; right: 8px; background-color: rgba(255, 255, 255, .85); border-radius: 50%; padding: 10px; z-index: 2; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+@media (max-width: 575.98px) {
+  .kp-card__body { padding: 8px 10px 10px; }
+  .kp-card__title { font-size: .9rem; overflow-wrap: anywhere; }
+  .kp-card__author { font-size: .75rem; }
+  .kp-card__desc { display: none; }
+  .kp-card .kp-like { gap: 4px; font-size: .75rem; }
+  .kp-card .kp-like svg { width: 20px; height: 20px; }
+}

@@ -5,16 +5,17 @@
 {{-- Kotak pencarian + chip kategori (kategori diambil dari tabel kategori) --}}
 <section class="kp-banner">
     <div class="kp-container">
-        <form method="GET" action="{{ route('dashboard') }}" class="kp-search-bar" role="search">
+        <form id="cariKarya" method="GET" action="{{ route('dashboard') }}" class="kp-search-bar" role="search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
             <input type="search" name="q" value="{{ $q }}" class="form-control" placeholder="Cari judul, deskripsi, tools, atau nama mahasiswa" aria-label="Cari karya">
-            @if ($kat)<input type="hidden" name="kategori" value="{{ $kat }}">@endif
+            {{-- Dipakai saat tekan Enter: tetap di kategori yang sedang aktif --}}
+            <button type="submit" name="kategori" value="{{ $kat ?: '' }}" class="visually-hidden" tabindex="-1" aria-hidden="true">Cari</button>
         </form>
         <div class="kp-chips">
-            <a class="kp-chip {{ ! $kat ? 'active' : '' }}" href="{{ route('dashboard', array_filter(['q' => $q])) }}">Semua</a>
+            <button type="submit" form="cariKarya" name="kategori" value="" class="kp-chip {{ ! $kat ? 'active' : '' }}">Semua</button>
             @foreach ($kategori as $k)
-                <a class="kp-chip {{ $kat === $k->id_kategori ? 'active' : '' }}"
-                    href="{{ route('dashboard', array_filter(['kategori' => $k->id_kategori, 'q' => $q])) }}">{{ $k->jenis_kategori }}</a>
+                <button type="submit" form="cariKarya" name="kategori" value="{{ $k->id_kategori }}"
+                    class="kp-chip {{ $kat === $k->id_kategori ? 'active' : '' }}">{{ $k->jenis_kategori }}</button>
             @endforeach
         </div>
     </div>
@@ -34,7 +35,7 @@
     @else
         <div class="row g-4">
             @foreach ($hasil as $karya)
-                <div class="col-sm-6 col-lg-4">@include('partials.karya-card', ['karya' => $karya])</div>
+                <div class="col-6 col-lg-4">@include('partials.karya-card', ['karya' => $karya])</div>
             @endforeach
         </div>
         <div class="d-flex justify-content-center mt-4">@include('partials.pagination', ['paginator' => $hasil])</div>
@@ -44,13 +45,12 @@
     <h2 class="h3 fw-bold mt-4 mb-3">Karya Terpopuler</h2>
     @if ($populer->isEmpty())
         <div class="kp-empty">
-            Belum ada karya.
-            @if (auth()->user()->isMahasiswa()) <a href="{{ route('karya.create') }}">Unggah karya pertamamu</a> @endif
+            Belum ada karya terpopuler
         </div>
     @else
         <div class="row g-4">
             @foreach ($populer as $karya)
-                <div class="col-sm-6 col-lg-4">@include('partials.karya-card', ['karya' => $karya, 'deskripsi' => false])</div>
+                <div class="col-6 col-lg-4">@include('partials.karya-card', ['karya' => $karya, 'deskripsi' => false])</div>
             @endforeach
         </div>
     @endif
@@ -64,7 +64,7 @@
             </div>
             <div class="row g-4">
                 @foreach ($b['karya'] as $karya)
-                    <div class="col-sm-6 col-lg-4">@include('partials.karya-card', ['karya' => $karya])</div>
+                    <div class="col-6 col-lg-4">@include('partials.karya-card', ['karya' => $karya])</div>
                 @endforeach
             </div>
         @endforeach

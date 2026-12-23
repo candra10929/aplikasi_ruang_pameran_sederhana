@@ -37,6 +37,7 @@ class DashboardController extends Controller
 
         // Mode normal: terpopuler + per kategori
         $populer = Karya::denganInfo($uid)
+            ->has('likes')
             ->orderByDesc('likes_count')
             ->orderByDesc('id_karya')
             ->limit(3)
