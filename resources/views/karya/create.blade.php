@@ -60,13 +60,21 @@
             Seret dan lepas file di sini, atau klik untuk memilih file
           </p>
           <p class="dz-hint">
-            Format yang didukung: JPG, PNG, GIF, WEBP, MP4 (untuk video)<br />Ukuran
-            maksimal: 50 MB
+            Format yang didukung: JPG, PNG, GIF, WEBP<br />Ukuran
+            maksimal: 20 MB
           </p>
           <input type="file" id="fileInput"
-            accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,image/jpeg,image/png,image/gif,image/webp,video/mp4" hidden />
+            accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp" hidden />
         </div>
         <p id="fileError" class="error" role="alert" hidden></p>
+      </div>
+
+      <!-- Video: link YouTube -->
+      <div class="field">
+        <label class="label" for="youtubeUrl">Link YouTube <span class="label-note">(untuk video, sebagai pengganti file)</span></label>
+        <input type="text" inputmode="url" id="youtubeUrl" name="youtube_url" maxlength="200"
+          placeholder="Contoh: https://youtu.be/xxxxxxxxxxx" />
+        <p class="error" data-error-for="youtubeUrl" role="alert" hidden></p>
       </div>
 
       <!-- Pratinjau -->
@@ -82,7 +90,6 @@
               <circle cx="63" cy="38" r="5" fill="#f4f4f4" />
             </svg>
             <img id="previewImg" alt="Pratinjau karya" hidden />
-            <video id="previewVideo" muted playsinline controls hidden></video>
           </div>
           <div class="preview-info">
             <p id="previewText" class="preview-text">
@@ -90,7 +97,7 @@
             </p>
             <p id="previewMeta" class="preview-meta" hidden></p>
             <button type="button" id="removeFile" class="btn-link" hidden>
-              Hapus file
+              Hapus
             </button>
           </div>
         </div>
@@ -116,7 +123,7 @@
       <div class="field">
         <label class="label" for="tools"><b>Tools</b>
           <span class="label-note">(pisahkan dengan koma)</span></label>
-        <input type="text" id="tools" name="tools" placeholder="Contoh: Procreate, Photoshop, Blender" />
+        <input type="text" id="tools" name="tools" placeholder="Contoh: Procreate, Photoshop, Blender" maxlength="200" />
       </div>
 
       <!-- Kategori & Kolaborator -->
