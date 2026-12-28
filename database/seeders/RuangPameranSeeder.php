@@ -78,12 +78,12 @@ class RuangPameranSeeder extends Seeder
             // id_akun, name, username, password, level, bio, jurusan, program_studi, foto_profil, tanggal_daftar
             [2, 'Admin KitaPamer', 'admin', '$2y$12$ym0JE/CMrPyWADKC9uwzVOqKYM0lgHW9F9FcbhqyV45TB68OIUUzO', 'admin', null, null, null, null, '2026-10-25'],
             [3, 'Tamu', 'tamu', '$2y$12$re0P9.B07Icu0xR8pI8eB.sWsVGUjvvbZO6f/8i9iRffkLmh.cTT2', 'user', null, null, null, null, '2026-10-25'],
-            [4, 'Diva Maulana', 'diva', '$2y$12$.jf7znx5yqwMfXbURPc1jebGIa5ci7vvj1QEjws3ZJk1a0JA/9vP.', 'mahasiswa', 'Learning, creating, and growing through every experience.', 'Teknik Informatika', 'Rekayasa Perangkat Lunak', null, '2026-10-25'],
-            [5, 'Zakky Mubarraq', 'zakky', '$2y$12$fWr1.8yXRJ43QqAZGcCzp.uPEHY13GMl5u4zc86YjnGoVaqjFdcz6', 'mahasiswa', 'Learning, creating, and growing through every experience.', 'Teknik Informatika', 'Rekayasa Perangkat Lunak', null, '2026-10-25'],
-            [6, 'Ayunda Tiara R.', 'ayunda', '$2y$12$mq3fDoCo43uVtxMGMnl5C.Pq4aw2rBK7pXRgUy8BHxdgCYsrNztK2', 'mahasiswa', 'Learning, creating, and growing through every experience.', 'Teknik Informatika', 'Rekayasa Perangkat Lunak', null, '2026-10-25'],
-            [7, 'Farras Radithya', 'farras', '$2y$12$k5Caz6Ux0fOMN0JDnMr8k.TDIWvgx4Pp8LOSK1IpTINnO8snuYtBa', 'mahasiswa', 'Learning, creating, and growing through every experience.', 'Teknik Informatika', 'Rekayasa Perangkat Lunak', null, '2026-10-25'],
-            [8, 'Candra Winata', 'candra', '$2y$12$ID/ussgxCuu0xWD5PwKF1e3bmF.HpzY1GWPQ3suq7uczyg9Zw6Wba', 'mahasiswa', 'Learning, creating, and growing through every experience.', 'Teknik Informatika', 'Rekayasa Perangkat Lunak', null, '2026-10-25'],
-            [11, 'E. Zahra', 'zahra', '$2y$12$A9EuvXbUx/JCl3OHBC0j6uzByzTRCUQ66ZvBgwxQIMAHFjma9WRHG', 'mahasiswa', null, 'Teknik Informatika', 'Rekayasa Perangkat Lunak', null, '2026-10-25'],
+            [4, 'Diva Maulana', '4342601045', '$2y$12$6y8lQlBaOL3sQTDw8mZ5EuUP3nIGQlhMbvbgIdRk36FFYCdSB6eHm', 'mahasiswa', 'Learning, creating, and growing through every experience.', 'Teknik Informatika', 'Rekayasa Perangkat Lunak', null, '2026-10-25'],
+            [5, 'Zakky Mubarraq', '4342601043', '$2y$12$Y3n2ziqcYxiGm2yv69HMze/nWQBKDlyZ19PTsKHEIUcfvgR48y8/i', 'mahasiswa', 'Learning, creating, and growing through every experience.', 'Teknik Informatika', 'Rekayasa Perangkat Lunak', null, '2026-10-25'],
+            [6, 'Ayunda Tiara R.', '4342601049', '$2y$12$r8aZDSZHICvJpZ6zw4SYrOSlqkUuNpKLLxr/CWeQ5zKP1s/IUElWO', 'mahasiswa', 'Learning, creating, and growing through every experience.', 'Teknik Informatika', 'Rekayasa Perangkat Lunak', null, '2026-10-25'],
+            [7, 'Farras Radithya', '4342601042', '$2y$12$EDe.j9RKx7OemGP1K1SeOOP0ziGlqts.LhYhn4j07YM0t8XjJfoKK', 'mahasiswa', 'Learning, creating, and growing through every experience.', 'Teknik Informatika', 'Rekayasa Perangkat Lunak', null, '2026-10-25'],
+            [8, 'Candra Winata', '4342601044', '$2y$12$epJ7maeTsTcIEOzv7TtwTeh60k3wE.65QGaZ4xRQgpRjan8ePLqp2', 'mahasiswa', 'Learning, creating, and growing through every experience.', 'Teknik Informatika', 'Rekayasa Perangkat Lunak', null, '2026-10-25'],
+            [11, 'E. Zahra', '4342601053', '$2y$12$rcEs46rvrRfJ6UUaV0UFXedDkH21IehR7ku2wOLey1RJKRc73OIza', 'mahasiswa', null, 'Teknik Informatika', 'Rekayasa Perangkat Lunak', null, '2026-10-25'],
         ];
     }
 
