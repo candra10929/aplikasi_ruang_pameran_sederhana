@@ -1,14 +1,16 @@
 (() => {
   "use strict";
 
-  const MAX_SIZE = 50 * 1024 * 1024; // 50 MB
+  const MAX_SIZE = 20 * 1024 * 1024; // 20 MB
   const ALLOWED = {
     "image/jpeg": "JPG",
     "image/png": "PNG",
     "image/gif": "GIF",
     "image/webp": "WEBP",
-    "video/mp4": "MP4",
   };
+  // Samakan dengan StoreKaryaRequest::POLA_YOUTUBE
+  const YOUTUBE =
+    /^(?:https?:\/\/)?(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#\/]\S*)?$/;
 
   const $ = (id) => document.getElementById(id);
   const form = $("uploadForm");
@@ -16,7 +18,7 @@
   const fileInput = $("fileInput");
   const fileError = $("fileError");
   const previewImg = $("previewImg");
-  const previewVideo = $("previewVideo");
+  const youtubeInput = $("youtubeUrl");
   const previewPlaceholder = $("previewPlaceholder");
   const previewText = $("previewText");
   const previewMeta = $("previewMeta");
@@ -57,9 +59,8 @@
   function resetPreview() {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = null;
-    previewImg.hidden = previewVideo.hidden = true;
+    previewImg.hidden = true;
     previewImg.removeAttribute("src");
-    previewVideo.removeAttribute("src");
     previewPlaceholder.toggleAttribute("hidden", false);
     previewBox.classList.remove("has-media");
     previewWrap.classList.remove("has-file");
@@ -78,18 +79,20 @@
   function handleFile(file) {
     if (!file) return;
     showFileError("");
+    youtubeInput.value = "";
+    setFieldError(youtubeInput, "");
 
     if (!ALLOWED[file.type]) {
       clearFile();
       showFileError(
-        "Format file tidak didukung. Gunakan JPG, PNG, GIF, WEBP, atau MP4.",
+        "Format file tidak didukung. Gunakan JPG, PNG, GIF, atau WEBP.",
       );
       return;
     }
     if (file.size > MAX_SIZE) {
       clearFile();
       showFileError(
-        `Ukuran file ${formatSize(file.size)} melebihi batas 50 MB.`,
+        `Ukuran file ${formatSize(file.size)} melebihi batas 20 MB.`,
       );
       return;
     }
@@ -101,13 +104,8 @@
     previewBox.classList.add("has-media");
     previewWrap.classList.add("has-file");
 
-    if (file.type.startsWith("video/")) {
-      previewVideo.src = objectUrl;
-      previewVideo.hidden = false;
-    } else {
-      previewImg.src = objectUrl;
-      previewImg.hidden = false;
-    }
+    previewImg.src = objectUrl;
+    previewImg.hidden = false;
 
     previewText.textContent = file.name;
     previewText.classList.add("has-file");
@@ -115,6 +113,29 @@
     previewMeta.hidden = false;
     removeBtn.hidden = false;
   }
+
+  /* ---------- link YouTube ---------- */
+  function handleLink() {
+    const link = youtubeInput.value.trim();
+    setFieldError(youtubeInput, "");
+    showFileError("");
+    if (link) clearFile();
+    else if (!currentFile) resetPreview();
+
+    const id = link.match(YOUTUBE)?.[1];
+    if (!id) return;
+    previewPlaceholder.toggleAttribute("hidden", true);
+    previewBox.classList.add("has-media");
+    previewWrap.classList.add("has-file");
+    previewImg.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+    previewImg.hidden = false;
+    previewText.textContent = link;
+    previewText.classList.add("has-file");
+    previewMeta.textContent = "Video YouTube";
+    previewMeta.hidden = false;
+    removeBtn.hidden = false;
+  }
+  youtubeInput.addEventListener("input", handleLink);
 
   dropzone.addEventListener("click", () => fileInput.click());
   dropzone.addEventListener("keydown", (e) => {
@@ -124,7 +145,10 @@
     }
   });
   fileInput.addEventListener("change", () => handleFile(fileInput.files[0]));
-  removeBtn.addEventListener("click", clearFile);
+  removeBtn.addEventListener("click", () => {
+    youtubeInput.value = "";
+    clearFile();
+  });
 
   ["dragenter", "dragover"].forEach((ev) =>
     dropzone.addEventListener(ev, (e) => {
@@ -178,10 +202,16 @@
       firstBad = firstBad || el;
     };
 
-    if (!currentFile) {
-      showFileError("Pilih file karya terlebih dahulu.");
+    const link = youtubeInput.value.trim();
+    if (!currentFile && !link) {
+      showFileError("Pilih file gambar atau isi link YouTube.");
       bad(dropzone);
     } else showFileError("");
+
+    if (link && !YOUTUBE.test(link)) {
+      setFieldError(youtubeInput, "Link YouTube tidak valid.");
+      bad(youtubeInput);
+    } else setFieldError(youtubeInput, "");
 
     if (!title.value.trim()) {
       setFieldError(title, "Judul karya wajib diisi.");
@@ -240,7 +270,7 @@
   function resetForm() {
     form.reset();
     clearFile();
-    [title, description, category].forEach((el) => setFieldError(el, ""));
+    [title, description, category, youtubeInput].forEach((el) => setFieldError(el, ""));
   }
 
   function send(data) {
@@ -300,7 +330,8 @@
       .map((t) => t.trim())
       .filter(Boolean);
     const data = new FormData();
-    data.append("file", currentFile);
+    if (currentFile) data.append("file", currentFile);
+    else data.append("youtube_url", youtubeInput.value.trim());
     data.append("title", title.value.trim());
     data.append("description", description.value.trim());
     selectedCategories().forEach((id) => data.append("category[]", id));

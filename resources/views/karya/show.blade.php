@@ -10,7 +10,11 @@
         <div class="col-lg-5">
             <div class="kp-detail__frame">
                 <div class="kp-detail__image">
-                    @if ($karya->is_video)
+                    @if ($karya->youtube_id)
+                        <iframe src="https://www.youtube-nocookie.com/embed/{{ $karya->youtube_id }}" title="{{ $karya->judul }}"
+                            style="width: 100%; aspect-ratio: 16 / 9; border: 0;" referrerpolicy="strict-origin-when-cross-origin"
+                            allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+                    @elseif ($karya->is_video)
                         <video src="{{ $karya->url_file }}" controls playsinline @if ($karya->thumbnail) poster="{{ asset($karya->thumbnail) }}" @endif></video>
                     @else
                         <img src="{{ $karya->url_file }}" alt="{{ $karya->judul }}" data-lightbox onerror="this.remove()">

@@ -65,8 +65,14 @@ class KaryaController extends Controller
         $data = $request->validated();
         $akun = $request->user();
 
-        // Nama acak + ekstensi dari isi file → public/uploads/karya
-        $path = $this->simpanFile($request->file('file'), 'karya');
+        if ($request->hasFile('file')) {
+            // Nama acak + ekstensi dari isi file → public/uploads/karya
+            $path = $this->simpanFile($request->file('file'), 'karya');
+        } else {
+            // Video: yang disimpan hanya link YouTube (bentuk seragam), tanpa file
+            preg_match(StoreKaryaRequest::POLA_YOUTUBE, $data['youtube_url'], $cocok);
+            $path = 'https://www.youtube.com/watch?v='.$cocok[1];
+        }
 
         try {
             // Karya + kategori (pivot karya_kategori) disimpan sekaligus: gagal satu, batal semua
@@ -75,6 +81,7 @@ class KaryaController extends Controller
                     'id_akun'    => $akun->id_akun,
                     'judul'      => $data['title'],
                     'deskripsi'  => $data['description'],
+                    'tools'      => $data['tools'] ?? null,
                     'file_karya' => $path,
                 ]);
 

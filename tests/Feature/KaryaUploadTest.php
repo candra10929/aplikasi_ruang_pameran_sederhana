@@ -67,6 +67,47 @@ class KaryaUploadTest extends TestCase
         @unlink(public_path($karya->file_karya));
     }
 
+    public function test_link_youtube_tersimpan_dalam_bentuk_seragam(): void
+    {
+        $k = Kategori::create(['jenis_kategori' => 'Video']);
+
+        $this->actingAs($this->mahasiswa())
+            ->postJson(route('karya.store'), $this->payload([$k->id_kategori], [
+                'file' => null,
+                'youtube_url' => 'https://youtu.be/dQw4w9WgXcQ?si=abc',
+            ]))->assertCreated();
+
+        $this->assertSame('https://www.youtube.com/watch?v=dQw4w9WgXcQ', Karya::firstOrFail()->file_karya);
+    }
+
+    public function test_mp4_dan_file_di_atas_20_mb_ditolak(): void
+    {
+        $k = Kategori::create(['jenis_kategori' => 'Video']);
+        $this->actingAs($this->mahasiswa());
+
+        foreach ([
+            UploadedFile::fake()->create('video.mp4', 10, 'video/mp4'),
+            UploadedFile::fake()->create('besar.jpg', 20 * 1024 + 1, 'image/jpeg'),
+        ] as $file) {
+            $this->postJson(route('karya.store'), $this->payload([$k->id_kategori], ['file' => $file]))
+                ->assertStatus(422)->assertJsonValidationErrors('file');
+        }
+    }
+
+    public function test_tools_ikut_tersimpan(): void
+    {
+        $k = Kategori::create(['jenis_kategori' => 'Ilustrasi']);
+
+        $this->actingAs($this->mahasiswa())
+            ->postJson(route('karya.store'), $this->payload([$k->id_kategori]))
+            ->assertCreated();
+
+        $karya = Karya::firstOrFail();
+        $this->assertSame('Procreate, Photoshop', $karya->tools);
+
+        @unlink(public_path($karya->file_karya));
+    }
+
     public function test_format_tidak_didukung_ditolak(): void
     {
         $k = Kategori::create(['jenis_kategori' => 'Ilustrasi']);

@@ -46,14 +46,23 @@ class Karya extends Model
             ]));
     }
 
+    /** ID video jika karya berupa link YouTube, selain itu null. */
+    public function getYoutubeIdAttribute(): ?string
+    {
+        return preg_match('~^https://www\.youtube\.com/watch\?v=([A-Za-z0-9_-]{11})$~', (string) $this->file_karya, $m)
+            ? $m[1]
+            : null;
+    }
+
     public function getIsVideoAttribute(): bool
     {
-        return strtolower(pathinfo((string) $this->file_karya, PATHINFO_EXTENSION)) === 'mp4';
+        // .mp4 tetap dikenali untuk karya lama yang sudah terlanjur diunggah
+        return $this->youtube_id !== null || strtolower(pathinfo((string) $this->file_karya, PATHINFO_EXTENSION)) === 'mp4';
     }
 
     public function getUrlFileAttribute(): string
     {
-        return asset($this->file_karya);
+        return $this->youtube_id ? $this->file_karya : asset($this->file_karya);
     }
 
     /** Gambar untuk kartu: thumbnail jika ada, kalau tidak file karya itu sendiri (kecuali video). */
@@ -61,6 +70,10 @@ class Karya extends Model
     {
         if ($this->thumbnail) {
             return asset($this->thumbnail);
+        }
+
+        if ($this->youtube_id) {
+            return 'https://i.ytimg.com/vi/'.$this->youtube_id.'/hqdefault.jpg';
         }
 
         return $this->is_video ? null : $this->url_file;
